@@ -73,6 +73,29 @@ export const Header: React.FC<HeaderProps> = ({
               <p className="text-xs text-slate-500 mt-2">
                 Current: {rpcUrl}
               </p>
+              <div className="mt-3 pt-3 border-t border-slate-200">
+                <p className="text-xs font-medium text-slate-600 mb-2">Suggested endpoints:</p>
+                <div className="space-y-1">
+                  <button
+                    onClick={() => setTempUrl('https://api.xandeum.network')}
+                    className="w-full text-left text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded transition-colors"
+                  >
+                    https://api.xandeum.network
+                  </button>
+                  <button
+                    onClick={() => setTempUrl('https://rpc.xandeum.network')}
+                    className="w-full text-left text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded transition-colors"
+                  >
+                    https://rpc.xandeum.network
+                  </button>
+                  <button
+                    onClick={() => setTempUrl('http://localhost:8899')}
+                    className="w-full text-left text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded transition-colors"
+                  >
+                    http://localhost:8899 (Local)
+                  </button>
+                </div>
+              </div>
             </div>
             <div className="flex gap-2">
               <button

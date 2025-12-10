@@ -7,12 +7,17 @@ export class XandeumRPC {
   private client: AxiosInstance;
   private requestCache: Map<string, { data: unknown; timestamp: number }> = new Map();
   private readonly cacheMaxAge = 60000; // 1 minute
+  private static readonly DEFAULT_ENDPOINTS = [
+    'https://api.xandeum.network',
+    'https://rpc.xandeum.network',
+    'http://localhost:8899', // Local validator
+  ];
 
-  constructor(rpcUrl: string = 'https://api.xandeum.network') {
+  constructor(rpcUrl: string = XandeumRPC.DEFAULT_ENDPOINTS[0]) {
     this.rpcUrl = rpcUrl;
     this.client = axios.create({
       baseURL: this.rpcUrl,
-      timeout: 30000,
+      timeout: 10000,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -60,7 +65,12 @@ export class XandeumRPC {
       return response.data.result as T;
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        throw new Error(`RPC Call Failed: ${error.message}`);
+        const details = error.response?.status 
+          ? `HTTP ${error.response.status}`
+          : error.code === 'ECONNREFUSED'
+          ? 'Connection refused - RPC server not responding'
+          : 'Network timeout or unreachable';
+        throw new Error(`RPC Call Failed: ${details}`);
       }
       throw error;
     }
@@ -155,12 +165,20 @@ export class XandeumRPC {
     this.rpcUrl = url;
     this.client = axios.create({
       baseURL: url,
-      timeout: 30000,
+      timeout: 10000,
       headers: {
         'Content-Type': 'application/json',
       },
     });
-    this.requestCache.clear();
+    this.requestCache.clear(); // Clear cache on URL change
+  }
+
+  getRpcUrl(): string {
+    return this.rpcUrl;
+  }
+
+  getAvailableEndpoints(): string[] {
+    return XandeumRPC.DEFAULT_ENDPOINTS;
   }
 
   clearCache(): void {
